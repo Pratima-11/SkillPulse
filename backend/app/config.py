@@ -43,4 +43,4 @@ class Config:
     MATCHING_WEIGHTS_PATH = os.path.join(BASE_DIR, "config", "matching_weights.json")
 
     # Path to the trained ML reliability model (created in Phase 4).
-    ML_MODEL_PATH = os.path.join(BASE_DIR, "ml", "models", "reliability_model.pkl")
+    ML_MODEL_PATH = os.path.join(BASE_DIR, "ml", "models", "reliability_model.json")

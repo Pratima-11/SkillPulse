@@ -5,7 +5,7 @@ It trains a small logistic-regression classifier with pure Python so the model
 can be regenerated even in a minimal environment.
 """
 from __future__ import annotations
-import csv, math, os, pickle, random
+import csv, math, os, json, random
 from statistics import mean
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +13,7 @@ DATA_DIR = os.path.join(BASE, "data")
 MODEL_DIR = os.path.join(BASE, "models")
 os.makedirs(DATA_DIR, exist_ok=True); os.makedirs(MODEL_DIR, exist_ok=True)
 DATA_PATH = os.path.join(DATA_DIR, "reliability_training.csv")
-MODEL_PATH = os.path.join(MODEL_DIR, "reliability_model.pkl")
+MODEL_PATH = os.path.join(MODEL_DIR, "reliability_model.json")
 METRICS_PATH = os.path.join(MODEL_DIR, "metrics.json")
 
 FEATURES = ["jobs_completed","jobs_accepted","jobs_cancelled","average_rating","experience_years"]
@@ -82,10 +82,10 @@ def main():
     with open(DATA_PATH,"w",newline="") as f:
         w=csv.writer(f); w.writerow(FEATURES+["reliable_label"])
         for features,label in rows: w.writerow(features+[label])
-    with open(MODEL_PATH,"wb") as f: pickle.dump(model,f)
+    with open(MODEL_PATH, "w", encoding="utf-8") as f:
+        json.dump(model, f, indent=2, allow_nan=False)
     test_preds=[predict(model,r[0]) for r in test_rows]
     m=metrics([r[1] for r in test_rows],test_preds)
-    import json
     payload={"dataset":"synthetic SkillPulse reliability scenarios","rows":len(rows),"train_rows":len(train_rows),"test_rows":len(test_rows),"seed":20260927,"features":FEATURES,"target":"reliable_worker","metrics":m,"limitations":["Synthetic data is not production behaviour.","The model should be retrained with consented historical SkillPulse outcomes before deployment."]}
     with open(METRICS_PATH,"w") as f: json.dump(payload,f,indent=2)
     print(json.dumps(payload,indent=2))
