@@ -1,5 +1,4 @@
-
-
+# pyright: reportCallIssue=false
 """
 Worker-facing endpoints.
 
@@ -36,6 +35,28 @@ from utils.validators import (
 from services.matching_service import rank_workers_for_job, get_job_vacancies
 
 worker_bp = Blueprint("worker", __name__, url_prefix="/api/worker")
+
+
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from models.worker_profile import WorkerProfile
+from models.availability import Availability
+
+def _locked(model, *conditions):
+    return db.session.execute(select(model).where(*conditions).with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+
+def _booking_error(job, worker):
+    selected = db.session.execute(select(JobApplication.id).where(JobApplication.job_id == job.id, JobApplication.status.in_(["SELECTED", "CONFIRMED", "COMPLETED"])).with_for_update()).scalars().all()
+    if len(selected) >= job.workers_required:
+        return "This job has already reached its worker requirement. No vacancies remain."
+    conflict = db.session.execute(select(JobApplication.id).where(JobApplication.worker_id == worker.id, JobApplication.job_id != job.id, JobApplication.status.in_(["SELECTED", "CONFIRMED", "COMPLETED"]), JobApplication.job.has(job_date=job.job_date)).with_for_update().limit(1)).scalar_one_or_none()  # type: ignore
+    if conflict is not None:
+        return "This worker is already booked for another job on the same date."
+    availability = _locked(Availability, Availability.worker_id == worker.id, Availability.available_date == job.job_date)
+    if not availability or not availability.is_available:
+        return "Worker is unavailable for the job date."
+    return None
 
 
 def _get_current_worker_profile():
@@ -140,9 +161,8 @@ def set_availability():
         is_available = bool(data.get("is_available", True))
 
         profile = _get_current_worker_profile()
-        row = Availability.query.filter_by(
-            worker_id=profile.id, available_date=parsed_date
-        ).first()
+        profile = _locked(WorkerProfile, WorkerProfile.id == profile.id)
+        row = _locked(Availability, Availability.worker_id == profile.id, Availability.available_date == parsed_date)
         if row:
             row.is_available = is_available
         else:
@@ -156,6 +176,10 @@ def set_availability():
     except ValidationError as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 400
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"error": "Could not update availability. Please retry."}), 409
 
 @worker_bp.route("/availability", methods=["GET"])
 @role_required("worker")
@@ -368,7 +392,7 @@ def accept_replacement_invitation(invitation_id):
         job = db.session.execute(
             select(Job)
             .where(Job.id == invitation.job_id)
-            .with_for_update()
+            .with_for_update().execution_options(populate_existing=True)
         ).scalar_one_or_none()
 
         if not job or job.status not in (
@@ -383,6 +407,8 @@ def accept_replacement_invitation(invitation_id):
                 "error": "This job is not eligible for replacement acceptance."
             }), 409
 
+        profile = _locked(WorkerProfile, WorkerProfile.id == profile.id)
+
         # Reload and lock the invitation too.
         locked_invitation = db.session.execute(
             select(ReplacementInvitation)
@@ -391,7 +417,7 @@ def accept_replacement_invitation(invitation_id):
                 ReplacementInvitation.worker_id == profile.id,
                 ReplacementInvitation.status == "PENDING",
             )
-            .with_for_update()
+            .with_for_update().execution_options(populate_existing=True)
         ).scalar_one_or_none()
 
         if not locked_invitation:
@@ -410,15 +436,12 @@ def accept_replacement_invitation(invitation_id):
             db.session.commit()
             return jsonify({"error": "This invitation has expired."}), 410
 
-        vacancies = get_job_vacancies(job)
-        if vacancies <= 0:
+        error = _booking_error(job, profile)
+        if error:
             db.session.rollback()
-            return jsonify({"error": "No replacement vacancies remain."}), 409
+            return jsonify({"error": error}), 409
 
-        existing_application = JobApplication.query.filter_by(
-            job_id=job.id,
-            worker_id=profile.id,
-        ).first()
+        existing_application = _locked(JobApplication, JobApplication.job_id == job.id, JobApplication.worker_id == profile.id)
 
         if existing_application and existing_application.status != "PENDING":
             db.session.rollback()

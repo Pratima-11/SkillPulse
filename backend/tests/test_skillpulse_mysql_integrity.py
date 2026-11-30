@@ -1,3 +1,4 @@
+# pyright: reportCallIssue=false
 """
 SkillPulse MySQL Database Integrity Validation.
 

@@ -1,4 +1,3 @@
-
 # pyright: reportCallIssue=false
 """
 Contractor-facing endpoints.
@@ -40,6 +39,28 @@ from services.matching_service import rank_workers_for_job, get_job_vacancies
 from services.wage_advisor_service import get_wage_recommendation
 
 contractor_bp = Blueprint("contractor", __name__, url_prefix="/api/contractor")
+
+
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from models.worker_profile import WorkerProfile
+from models.availability import Availability
+
+def _locked(model, *conditions):
+    return db.session.execute(select(model).where(*conditions).with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+
+def _booking_error(job, worker):
+    selected = db.session.execute(select(JobApplication.id).where(JobApplication.job_id == job.id, JobApplication.status.in_(["SELECTED", "CONFIRMED", "COMPLETED"])).with_for_update()).scalars().all()
+    if len(selected) >= job.workers_required:
+        return "This job has already reached its worker requirement. No vacancies remain."
+    conflict = db.session.execute(select(JobApplication.id).where(JobApplication.worker_id == worker.id, JobApplication.job_id != job.id, JobApplication.status.in_(["SELECTED", "CONFIRMED", "COMPLETED"]), JobApplication.job.has(job_date=job.job_date)).with_for_update().limit(1)).scalar_one_or_none()  # type: ignore
+    if conflict is not None:
+        return "This worker is already booked for another job on the same date."
+    availability = _locked(Availability, Availability.worker_id == worker.id, Availability.available_date == job.job_date)
+    if not availability or not availability.is_available:
+        return "Worker is unavailable for the job date."
+    return None
 
 
 def _get_current_contractor_profile():
@@ -243,73 +264,50 @@ def recommended_workers(job_id):
 @contractor_bp.route("/applications/<int:application_id>/select", methods=["POST"])
 @role_required("contractor")
 def select_worker(application_id):
-
-    from sqlalchemy import select
-
     try:
         profile = _get_current_contractor_profile()
     except ValidationError as e:
         return jsonify({"error": str(e)}), 404
-
-    application = JobApplication.query.get(application_id)
-
-    if not application or application.job.contractor_id != profile.id:
-        return jsonify({"error": "Application not found."}), 404
-
     try:
-        job = db.session.execute(
-            select(Job)
-            .where(Job.id == application.job_id)
-            .with_for_update()
-        ).scalar_one_or_none()
-
+        application = db.session.get(JobApplication, application_id)
+        if not application or application.job.contractor_id != profile.id:  # type: ignore
+            return jsonify({"error": "Application not found."}), 404
+        job = _locked(Job, Job.id == application.job_id)
         if not job or job.contractor_id != profile.id:
             db.session.rollback()
             return jsonify({"error": "Job not found."}), 404
-
-        db.session.refresh(application)
-
+        if job.status not in ("POSTED", "MATCHING", "APPLICANTS", "WORKER_SELECTED"):
+            db.session.rollback()
+            return jsonify({"error": "This job is not accepting worker selections."}), 409
+        worker = _locked(WorkerProfile, WorkerProfile.id == application.worker_id)
+        application = _locked(JobApplication, JobApplication.id == application_id)
+        if not worker or not application:
+            db.session.rollback()
+            return jsonify({"error": "Application or worker not found."}), 404
         if application.status != "PENDING":
+            status = application.status
             db.session.rollback()
-            return jsonify({
-                "error": f"Cannot select an application in status {application.status}."
-            }), 400
-
-        selected_count = JobApplication.query.filter_by(
-            job_id=job.id,
-            status="SELECTED",
-        ).count()
-
-        if selected_count >= job.workers_required:
+            return jsonify({"error": f"Cannot select an application in status {status}."}), 400
+        error = _booking_error(job, worker)
+        if error:
             db.session.rollback()
-            return jsonify({
-                "error": "This job has already reached its worker requirement."
-            }), 400
-
+            return jsonify({"error": error}), 400 if "requirement" in error else 409
         application.status = "SELECTED"
-        application.worker.jobs_accepted += 1
-
+        worker.jobs_accepted = (worker.jobs_accepted or 0) + 1
         if job.status == "MATCHING":
             job.status = "APPLICANTS"
-
         if job.can_transition_to("WORKER_SELECTED"):
             job.status = "WORKER_SELECTED"
-
-        db.session.add(Notification(
-            user_id=application.worker.user_id,
-            message=f"You have been selected for job #{job.id}.",
-            notif_type="SELECTED",
-        ))
-
+        db.session.add(Notification(user_id=worker.user_id, message=f"You have been selected for job #{job.id}.", notif_type="SELECTED"))
         db.session.commit()
-
-        return jsonify({
-            "application": application.to_dict()
-        }), 200
-
+        return jsonify({"application": application.to_dict()}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"error": "Could not complete worker selection. Please retry."}), 409
     except Exception:
         db.session.rollback()
         raise
+
 
 @contractor_bp.route(
     "/applications/<int:application_id>/report-unavailable",
@@ -685,9 +683,15 @@ def rate_worker(application_id):
             return jsonify({
                 "error": "Application not found."
             }), 404
+        job = _locked(Job, Job.id == application.job_id)
+        worker = _locked(WorkerProfile, WorkerProfile.id == application.worker_id)
+        application = _locked(JobApplication, JobApplication.id == application_id)
+        if not job or job.contractor_id != profile.id or not worker or not application:
+            db.session.rollback()
+            return jsonify({"error": "Application not found."}), 404
         if application.status != "COMPLETED":
             raise ValidationError("Can only rate applications that are COMPLETED.")
-        if application.rating:
+        if _locked(Rating, Rating.job_application_id == application.id):
             raise ValidationError("This application has already been rated.")
 
         rating = Rating(
@@ -695,14 +699,12 @@ def rate_worker(application_id):
             rating_value=rating_value,
             comment=data.get("comment"),
         )
+        all_ratings = db.session.execute(
+            select(Rating.rating_value).join(JobApplication, Rating.job_application_id == JobApplication.id)
+            .where(JobApplication.worker_id == worker.id).with_for_update()
+        ).scalars().all()
         db.session.add(rating)
-
-        worker = application.worker
-        all_ratings = [
-            r.rating_value for r in Rating.query.join(JobApplication).filter(
-                JobApplication.worker_id == worker.id
-            ).all()
-        ] + [rating_value]
+        all_ratings = list(all_ratings) + [rating_value]
         worker.average_rating = sum(all_ratings) / len(all_ratings)
         update_worker_reliability(worker)
 
@@ -717,6 +719,10 @@ def rate_worker(application_id):
     except ValidationError as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 400
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"error": "Could not submit rating. Please retry."}), 409
 
 
 @contractor_bp.route("/dashboard-stats", methods=["GET"])
