@@ -1,4 +1,5 @@
 import React from "react";
+import findWorkersBanner from "./assets/find-workers-cta-banner.png";
 import "./FindWorkersPage.css";
 
 const steps = [
@@ -341,39 +342,48 @@ function FindWorkersPage({ onAuth }) {
       </section>
 
 
-      {/* CTA */}
-      <section className="fw-cta-section">
+      {/* BOTTOM CTA — exclusive to the Find Workers page */}
+      <section
+        className="fw-cta-banner"
+        aria-label="Find skilled workers for your next project"
+        style={{ "--fw-banner-image": `url(${findWorkersBanner})` }}
+      >
+        <img
+          className="fw-cta-banner-image"
+          src={findWorkersBanner}
+          alt="Three skilled construction workers wearing safety helmets and reflective workwear at a building site"
+        />
 
-        <div className="fw-cta-decoration fw-cta-decoration-one"></div>
-        <div className="fw-cta-decoration fw-cta-decoration-two"></div>
+        {/* Real HTML CTA overlays the artwork so its hover state is interactive. */}
+        <button
+          type="button"
+          className="fw-cta-banner-hotspot"
+          onClick={openContractorLogin}
+        >
+          Find Skilled Workers <span aria-hidden="true">→</span>
+        </button>
 
-        <div className="fw-cta-content">
-          <div className="fw-cta-eyebrow">
-            YOUR NEXT PROJECT STARTS HERE
-          </div>
-
-          <h2>
-            The right team makes
-            <br />
-            <span>all the difference.</span>
-          </h2>
-
+        {/* Mobile layout keeps the message and CTA readable at narrow widths. */}
+        <div className="fw-cta-banner-mobile-content">
+          <span className="fw-cta-banner-mobile-eyebrow">FOR CONTRACTORS</span>
+          <h2>Your next project deserves <span>the right team.</span></h2>
           <p>
-            Sign in to SkillPulse, post your requirement and
-            discover suitable worker recommendations.
+            Find verified local workers, compare skills and experience,
+            and build your workforce with confidence.
           </p>
-
           <button
-            className="fw-cta-button"
+            type="button"
+            className="fw-cta-banner-mobile-button"
             onClick={openContractorLogin}
           >
-            Continue as Contractor
-            <span>→</span>
+            Find Skilled Workers <span aria-hidden="true">→</span>
           </button>
+          <div className="fw-cta-banner-mobile-trust">
+            <span>✓ Verified workers</span>
+            <span>⌖ Location-based matching</span>
+            <span>♟ Skilled &amp; reliable team</span>
+          </div>
         </div>
-
-        <div className="fw-cta-symbol">S</div>
-
       </section>
 
     </main>

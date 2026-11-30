@@ -3259,3 +3259,30 @@ button {
   .sp-info-panel, .sp-process-list article { flex-direction: column; }
   .sp-voice-actions { flex-wrap: wrap; }
 }
+
+/* SkillPulse hero: verified-worker shield illustration */
+.hero-shield-image {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: min(100%, 430px);
+  height: auto;
+  max-height: 440px;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.16));
+}
+
+@media (max-width: 1000px) {
+  .hero-shield-image {
+    width: min(82vw, 390px);
+    max-height: 390px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-shield-image {
+    width: min(78vw, 330px);
+    max-height: 330px;
+  }
+}
+

@@ -5,7 +5,95 @@ import FindWorkersPage from "./FindWorkersPage";
 
 const SKILLS = ["Painter", "Mason", "Plumber", "Electrician", "Carpenter", "Helper"];
 
+const SKILL_ALIASES = {
+  Mason: [
+    "mason", "mistri", "mistry", "mestri", "maystri",
+    "maistry", "maistri", "mastri",
+    "ಮೇಸ್ತ್ರಿ", "ಮೆಸ್ತ್ರಿ", "ಗಾರೆ ಕೆಲಸಗಾರ",
+    "मिस्त्री", "मिस्री", "राजमिस्त्री", "राज मिस्त्री"
+  ],
+
+  Painter: [
+    "painter", "painting", "painters",
+    "ಪೇಂಟರ್", "ಬಣ್ಣದ ಕೆಲಸ", "ಬಣ್ಣಗಾರ",
+    "पेंटर", "रंगाई", "रंग करने वाला"
+  ],
+
+  Plumber: [
+    "plumber", "plumbing",
+    "ಪ್ಲಂಬರ್", "ಕೊಳಾಯಿ ಕೆಲಸಗಾರ",
+    "प्लंबर", "नलसाज", "पाइप का काम"
+  ],
+
+  Electrician: [
+    "electrician", "electrical worker",
+    "ಎಲೆಕ್ಟ್ರಿಷಿಯನ್", "ವಿದ್ಯುತ್ ಕೆಲಸಗಾರ",
+    "इलेक्ट्रीशियन", "बिजली मिस्त्री", "बिजली का काम"
+  ],
+
+  Carpenter: [
+    "carpenter", "carpentry",
+    "ಕಾರ್ಪೆಂಟರ್", "ಬಡಗಿ", "ಮರಗೆಲಸಗಾರ",
+    "बढ़ई", "बढई", "कारपेंटर", "लकड़ी का काम"
+  ],
+
+  Helper: [
+    "helper", "labour", "labor", "assistant",
+    "ಸಹಾಯಕ", "ಕೆಲಸದ ಸಹಾಯಕ", "ಕೂಲಿ",
+    "हेल्पर", "मजदूर", "मज़दूर", "सहायक", "मजदूरी"
+  ]
+};
+
 function JobResults({ jobs, loading, error, onApply, onLogin }) {
+  function normalizeSpeechText(text) {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[.,!?;:'"()[\]{}]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function detectSkillFromSpeech(text) {
+  const normalized = normalizeSpeechText(text);
+
+  const aliases = Object.entries(SKILL_ALIASES)
+    .flatMap(([skill, words]) =>
+      words.map((word) => ({
+        skill,
+        word: normalizeSpeechText(word)
+      }))
+    )
+    .sort((a, b) => b.word.length - a.word.length);
+
+  const match = aliases.find(({ word }) =>
+    normalized.includes(word)
+  );
+
+  return match?.skill || "";
+}
+
+function detectAreaFromSpeech(text) {
+  const patterns = [
+    /(?:near|in|around|at)\s+(.+)$/i,
+    /(?:के पास|के आसपास|में)\s*(.+)$/u,
+    /(?:ನಲ್ಲಿ|ಹತ್ತಿರ|ಸಮೀಪ)\s*(.+)$/u
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+
+    if (match?.[1]) {
+      return match[1].replace(/[.,!?]+$/, "").trim();
+    }
+  }
+
+  const kannadaSuffix = text.match(
+    /([A-Za-z][A-Za-z\s-]+?)(?:ನಲ್ಲಿ|ಹತ್ತಿರ|ಸಮೀಪ)/u
+  );
+
+  return kannadaSuffix?.[1]?.trim() || "";
+}
   if (loading) return <p className="sp-state">Loading live jobs from SkillPulse…</p>;
   if (error) return <p className="sp-error" role="alert">{error}</p>;
   if (!jobs.length) return <p className="sp-state">No open jobs match these filters right now. Try another skill or area.</p>;
@@ -49,13 +137,15 @@ export default function PublicFeaturePage({ page, onAuth, onSearchJobs }) {
   }, [page]);
 
   function parseVoiceQuery(text) {
-    const normalized = text.toLowerCase();
-    const skill = SKILLS.find((item) => normalized.includes(item.toLowerCase())) || "";
-    let area = "";
-    const match = text.match(/(?:near|in|around)\s+(.+)$/i) || text.match(/(?:में|ನಲ್ಲಿ|ಹತ್ತಿರ)\s*(.+)$/i);
-    if (match) area = match[1].trim().replace(/[.!?]+$/, "");
-    return { ...filters, skill, area };
-  }
+  const skill = detectSkillFromSpeech(text);
+  const area = detectAreaFromSpeech(text);
+
+  return {
+    ...filters,
+    skill: skill || filters.skill,
+    area: area || filters.area
+  };
+}
 
   function startVoiceSearch() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -69,13 +159,31 @@ export default function PublicFeaturePage({ page, onAuth, onSearchJobs }) {
     recognition.maxAlternatives = 1;
     recognitionRef.current = recognition;
     setVoiceStatus("Listening… Please say a skill and optionally an area.");
-    recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
-      setHeardText(transcript);
-      const parsed = parseVoiceQuery(transcript);
-      setFilters(parsed);
-      setVoiceStatus("I heard your request. Review the filters and search.");
-    };
+    recognition.onresult = async (event) => {
+  const transcript =
+    event.results?.[0]?.[0]?.transcript || "";
+
+  if (!transcript.trim()) {
+    setVoiceStatus("I couldn't understand that. Please try again.");
+    return;
+  }
+
+  setHeardText(transcript);
+
+  const parsed = parseVoiceQuery(transcript);
+
+  setFilters(parsed);
+
+  setVoiceStatus(
+    `Recognised: "${transcript}". Searching matching jobs...`
+  );
+
+  await searchJobs(parsed);
+
+  setVoiceStatus(
+    "Voice search completed. Check the matching jobs below."
+  );
+};
     recognition.onerror = (event) => setVoiceStatus(`Voice input error: ${event.error}. You can use typed search instead.`);
     recognition.onend = () => recognitionRef.current = null;
     recognition.start();
