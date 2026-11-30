@@ -18,6 +18,7 @@ from models.worker_profile import WorkerProfile
 from models.contractor_profile import ContractorProfile
 from models.job import Job
 from utils.decorators import role_required
+from services.analytics_service import get_admin_analytics
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -105,3 +106,53 @@ def activate_user(user_id):
     user.is_active = True
     db.session.commit()
     return jsonify({"user": user.to_dict()}), 200
+
+
+# =====================================================
+# ADMIN ANALYTICS DASHBOARD
+# =====================================================
+
+@admin_bp.route("/analytics", methods=["GET"])
+@role_required("admin")
+def admin_analytics():
+
+    days_raw = request.args.get("days", "0")
+    skill_raw = request.args.get("skill_id")
+    location = request.args.get("location", "").strip() or None
+
+    try:
+        days = int(days_raw)
+
+        skill_id = (
+            int(skill_raw)
+            if skill_raw not in (None, "")
+            else None
+        )
+
+    except (ValueError, TypeError):
+        return jsonify({
+            "error": "Invalid analytics filter values."
+        }), 400
+
+    if days not in (0, 7, 30, 90, 180, 365):
+        return jsonify({
+            "error": "Invalid date range."
+        }), 400
+
+    if skill_id is not None and skill_id <= 0:
+        return jsonify({
+            "error": "Invalid skill ID."
+        }), 400
+
+    if location and len(location) > 200:
+        return jsonify({
+            "error": "Invalid location."
+        }), 400
+
+    data = get_admin_analytics(
+        days=days,
+        skill_id=skill_id,
+        location=location
+    )
+
+    return jsonify(data), 200

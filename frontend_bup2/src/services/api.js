@@ -342,6 +342,25 @@ contractorStats: () =>
   // Admin dashboard
   adminStats: () => request("/admin/stats"),
 
+
+  // Admin Analytics Dashboard
+  adminAnalytics: ({ days = 0, skill_id = "", location = "" } = {}) => {
+    const params = new URLSearchParams();
+
+    params.set("days", String(days));
+
+    if (skill_id) {
+      params.set("skill_id", String(skill_id));
+    }
+
+    if (location) {
+      params.set("location", location);
+    }
+
+    return request(`/admin/analytics?${params.toString()}`);
+  },
+
+
   // List workers, optionally filtered by verification status
   adminWorkers: (status = "") =>
     request(

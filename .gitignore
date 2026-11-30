@@ -15,3 +15,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Playwright generated reports
+frontend_bup2/playwright-report/
+frontend_bup2/test-results/

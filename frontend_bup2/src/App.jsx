@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import "./App.css";
 import { api, healthCheck } from "./services/api";
 import PublicFeaturePage from "./PublicFeaturePage";
+import AdminAnalytics from "./AdminAnalytics";
 
 
 const fallbackJobs = [
@@ -177,13 +178,13 @@ function AuthModal({ mode, setMode, onSubmit, error }) {
 function Dashboard({ user, onLogout }) {
 const [stats, setStats] = useState({});
 const [items, setItems] = useState([]);
-const [applications, setApplications] = useState([]); 
+const [applications, setApplications] = useState([]);
 // Smart Wage Advisor state
 const [wageAdvice, setWageAdvice] = useState(null);
 const [wageAdviceLoading, setWageAdviceLoading] = useState(false);
 const [wageAdviceError, setWageAdviceError] = useState("");
 const [notifications, setNotifications] = useState([]); const [profile, setProfile] = useState(null); const [selectedJob, setSelectedJob] = useState(null); const [recommendations, setRecommendations] = useState([]); const [message, setMessage] = useState(""); const [loading, setLoading] = useState(true);
-  
+
   const worker = user.role === "worker";
   const admin = user.role === "admin";
 
@@ -338,7 +339,22 @@ const [notifications, setNotifications] = useState([]); const [profile, setProfi
     Logout
   </button>
 </div>
-</div></header><main className="dashboard-main"><div className="dashboard-head"><div><div className="section-label">{worker ? "WORKER DASHBOARD" : "CONTRACTOR DASHBOARD"}</div><h1>{worker ? "Your work, matched." : "Build your next crew."}</h1><p>{worker ? "Live recommendations are calculated from your profile and availability." : "Post requirements and review ranked workers from your live database."}</p></div></div>{message && <div className="inline-error">{message}</div>}<div className="dashboard-stats">{Object.entries(stats).slice(0,5).map(([k,v]) => <div className="dashboard-stat" key={k}><small>{k.replaceAll("_", " ")}</small><strong>{typeof v === "number" && k.includes("score") ? `${Math.round(v*100)}%` : v}</strong></div>)}</div>{user.role === "admin" ? (
+</div></header><main className="dashboard-main"><div className="dashboard-head"><div><div className="section-label"></div><h1>{admin ? "Manage your workforce." : worker ? "Your work, matched." : "Build your next crew."}</h1><p>{admin ? "Monitor platform performance, manage worker verification and explore workforce analytics." : worker ? "Live recommendations are calculated from your profile and availability." : "Post requirements and review ranked workers from your live database."}</p></div></div>{message && <div className="inline-error">{message}</div>}
+{!admin && (
+  <div className="dashboard-stats">
+    {Object.entries(stats).slice(0, 5).map(([k, v]) => (
+      <div className="dashboard-stat" key={k}>
+        <small>{k.replaceAll("_", " ")}</small>
+        <strong>
+          {typeof v === "number" && k.includes("score")
+            ? `${Math.round(v * 100)}%`
+            : v}
+        </strong>
+      </div>
+    ))}
+  </div>
+)}
+{user.role === "admin" ? (
   <AdminPanel
     stats={stats}
     message={setMessage}
@@ -365,6 +381,7 @@ const [notifications, setNotifications] = useState([]); const [profile, setProfi
 
 
 function AdminPanel({ stats, message }) {
+  const [adminTab, setAdminTab] = useState("overview");
   const [workers, setWorkers] = useState([]);
   const [workerPhotoUrls, setWorkerPhotoUrls] = useState({});
   const [filter, setFilter] = useState("pending");
@@ -389,7 +406,7 @@ function AdminPanel({ stats, message }) {
     loadWorkers();
   }, [filter]);
 
-  
+
 useEffect(() => {
   let cancelled = false;
   const objectUrls = [];
@@ -447,11 +464,40 @@ useEffect(() => {
     }
   }
 
+
   return (
     <div className="dashboard-grid">
+
+      <nav className="aa-admin-navigation" aria-label="Admin navigation">
+        <button
+          type="button"
+          className={`aa-nav-tab ${adminTab === "overview" ? "active" : ""}`}
+          aria-pressed={adminTab === "overview"}
+          onClick={() => setAdminTab("overview")}
+        >
+          Overview & Worker Verification
+        </button>
+
+        <button
+          type="button"
+          className={`aa-nav-tab ${adminTab === "analytics" ? "active" : ""}`}
+          aria-pressed={adminTab === "analytics"}
+          onClick={() => setAdminTab("analytics")}
+        >
+          Analytics Dashboard
+        </button>
+      </nav>
+
+      {adminTab === "analytics" ? (
+        <div className="aa-admin-content">
+          <AdminAnalytics />
+        </div>
+      ) : (
+        <>
       <section className="dashboard-panel">
         <div className="section-label">ADMINISTRATION</div>
         <h2>Platform overview</h2>
+
 
         <div className="dashboard-stats">
           {Object.entries(stats).map(([key, value]) => (
@@ -493,7 +539,7 @@ useEffect(() => {
             {workers.map((worker) => (
               <article className="worker-job-card" key={worker.id}>
                 <div className="worker-job-main">
-                  
+
                   {workerPhotoUrls[worker.id] && (
                     <img
                       src={workerPhotoUrls[worker.id]}
@@ -517,7 +563,7 @@ useEffect(() => {
                       <strong>{worker.verification_status}</strong>
                     </p>
                     {worker.area_text && <p>Area: {worker.area_text}</p>}
-                    
+
             <div className="mini-form">
               <label>WORKER PROFILE PHOTO</label>
               <input
@@ -593,11 +639,13 @@ useEffect(() => {
                     Reject
                   </button>
                 )}
-              </article>
+                   </article>
             ))}
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }
@@ -726,7 +774,7 @@ function WorkerPanel({ items, profile, applications, notifications, action }) {
         ? "Availability saved — refreshing your matches"
         : "Marked unavailable — refreshing your matches"
     );
-    
+
 const uploadPhoto = async () => {
   if (!photoFile) {
     setPhotoError("Please select a photo first.");
@@ -877,7 +925,7 @@ const uploadPhoto = async () => {
         <div className="section-label">PROFILE SETTINGS</div>
         <h2>Keep your profile current.</h2>
         <p className="panel-description">Better profile data gives the matching engine more information to rank suitable work.</p>
-        
+
 <div className="settings-divider" />
 
 <div className="section-label">PROFILE PHOTO</div>
@@ -1108,8 +1156,8 @@ const uploadPhoto = async () => {
             </div>
           </>
         )}
-               
-        
+
+
 </section>
     </div>
   );
@@ -1117,8 +1165,8 @@ const uploadPhoto = async () => {
 
 
 
-           
-   
+
+
 function ContractorPanel({
   items,
   selectedJob,
@@ -1394,7 +1442,7 @@ const getWageAdvice = async () => {
         placeholder="Describe the work, site requirements or anything the worker should know..."
       />
     </div>
-          
+
 <div className="contractor-field contractor-field-wide">
   <button
     type="button"
@@ -1879,7 +1927,7 @@ const contribution = (score, weight) =>
                 <strong>
                   {percentage(breakdown.reliability_score)}% · +
                   {contribution(breakdown.reliability_score, weights.reliability)} pts
-                </strong> 
+                </strong>
             </div>
 
             <div className="match-progress">
@@ -2291,7 +2339,7 @@ const contribution = (score, weight) =>
     </div>
   );
 }
-      
-  
+
+
 
 export default App;
