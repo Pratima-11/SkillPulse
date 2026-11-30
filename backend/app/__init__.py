@@ -8,9 +8,34 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    # Extensions
+        # Extensions
     db.init_app(app)
     jwt.init_app(app)
+
+    # Reject tokens belonging to inactive or deleted accounts
+    @jwt.token_in_blocklist_loader
+    def check_account_status(jwt_header, jwt_payload):
+        from models.user import User
+
+        try:
+            user_id = int(jwt_payload.get("sub"))
+        except (TypeError, ValueError):
+            return True
+
+        user = db.session.get(User, user_id)
+
+        return (
+            user is None
+            or not user.is_active
+            or user.role != jwt_payload.get("role")
+        )
+
+    @jwt.revoked_token_loader
+    def revoked_token_response(jwt_header, jwt_payload):
+        return jsonify({
+            "error": "Unauthorized",
+            "message": "Your session is no longer valid. Please log in again."
+        }), 401
 
     cors.init_app(
         app,

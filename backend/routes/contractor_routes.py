@@ -1,3 +1,5 @@
+
+# pyright: reportCallIssue=false
 """
 Contractor-facing endpoints.
 
@@ -680,7 +682,9 @@ def rate_worker(application_id):
 
         application = JobApplication.query.get(application_id)
         if not application or application.job.contractor_id != profile.id:
-            raise ValidationError("Application not found.")
+            return jsonify({
+                "error": "Application not found."
+            }), 404
         if application.status != "COMPLETED":
             raise ValidationError("Can only rate applications that are COMPLETED.")
         if application.rating:
