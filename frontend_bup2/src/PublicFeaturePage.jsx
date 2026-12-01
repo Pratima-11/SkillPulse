@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "./services/api";
 import FindWorkersPage from "./FindWorkersPage";
+import PublicAnalytics from "./PublicAnalytics";
 
 
 const SKILLS = ["Painter", "Mason", "Plumber", "Electrician", "Carpenter", "Helper"];
@@ -192,6 +193,10 @@ export default function PublicFeaturePage({ page, onAuth, onSearchJobs }) {
   function stopVoiceSearch() {
     recognitionRef.current?.stop();
     setVoiceStatus("Voice input stopped.");
+  }
+
+  if (page === "analytics") {
+    return <PublicAnalytics />;
   }
 
   if (page === "find-jobs") return (

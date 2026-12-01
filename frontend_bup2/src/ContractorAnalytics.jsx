@@ -32,7 +32,6 @@ import {
 
 import "./AdminAnalytics.css";
 import "./ContractorAnalytics.css";
-
 export default function ContractorAnalytics() {
   const [data, setData] = useState(null);
   const [days, setDays] = useState("0");
@@ -784,8 +783,8 @@ export default function ContractorAnalytics() {
               All metrics are restricted to your contractor account.
               Date filters refer to job creation dates. Recruitment
               stages represent current statuses, not historical
-              conversion events. Offered wages and estimated wage
-              commitments do not represent verified payments.
+              conversion events. Offered wages and estimated wage budgets
+              do not represent actual or verified payments.
               Replacement metrics use recorded invitation statuses.
             </p>
           </footer>

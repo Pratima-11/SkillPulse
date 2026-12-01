@@ -341,6 +341,27 @@ contractorStats: () =>
 
   // Admin dashboard
   adminStats: () => request("/admin/stats"),
+  publicAnalytics: ({
+  days = 0,
+  skill_id = "",
+  location = "",
+} = {}) => {
+  const params = new URLSearchParams();
+
+  params.set("days", String(days));
+
+  if (skill_id) {
+    params.set("skill_id", String(skill_id));
+  }
+
+  if (location) {
+    params.set("location", location);
+  }
+
+  return request(
+    `/public/analytics?${params.toString()}`
+  );
+},
   workerAnalytics: ({
   days = 0,
   skill_id = "",

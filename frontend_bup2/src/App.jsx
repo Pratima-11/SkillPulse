@@ -92,7 +92,9 @@ useEffect(() => {
     <div className="app">
       <header className="navbar"><div className="nav-container">
         <div className="brand" onClick={() => setActivePage("home")}><div className="brand-icon">S</div><div><div className="brand-name">SkillPulse</div><div className="brand-tagline">WORK. MATCHED.</div></div></div>
-        <nav className="nav-links"><button className={activePage === "home" ? "active" : ""} onClick={() => setActivePage("home")}>Home</button><button className={activePage === "find-jobs" ? "active" : ""} onClick={() => setActivePage("find-jobs")}>Find Jobs</button><button className={activePage === "find-workers" ? "active" : ""} onClick={() => setActivePage("find-workers")}>Find Workers</button><button className={activePage === "how-it-works" ? "active" : ""} onClick={() => setActivePage("how-it-works")}>How It Works</button><button className={activePage === "ai-voice-assistant" ? "active" : ""} onClick={() => setActivePage("ai-voice-assistant")}>AI Voice Assistant</button></nav>
+        <nav className="nav-links"><button className={activePage === "home" ? "active" : ""} onClick={() => setActivePage("home")}>Home</button><button className={activePage === "find-jobs" ? "active" : ""} onClick={() => setActivePage("find-jobs")}>Find Jobs</button><button className={activePage === "find-workers" ? "active" : ""} onClick={() => setActivePage("find-workers")}>Find Workers</button><button className={activePage === "how-it-works" ? "active" : ""} onClick={() => setActivePage("how-it-works")}>How It Works</button><button className={activePage === "ai-voice-assistant" ? "active" : ""} onClick={() => setActivePage("ai-voice-assistant")}>AI Voice Assistant</button>
+<button className={activePage === "analytics" ? "active" : ""} onClick={() => setActivePage("analytics")}>Analytics</button>
+</nav>
         <div className="nav-actions"><button className="login-btn" onClick={() => setAuthMode("login")}>Login</button><button className="dark-btn" onClick={() => setAuthMode("register")}>Get Started</button></div>
         <button className="mobile-menu">☰</button>
       </div></header>
