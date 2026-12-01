@@ -37,6 +37,7 @@ from services.reliability_service import update_worker_reliability
 from models.replacement_invitation import ReplacementInvitation
 from services.matching_service import rank_workers_for_job, get_job_vacancies
 from services.wage_advisor_service import get_wage_recommendation
+from services.contractor_analytics_service import get_contractor_analytics
 
 contractor_bp = Blueprint("contractor", __name__, url_prefix="/api/contractor")
 
@@ -773,5 +774,58 @@ def contractor_wage_advisor():
             else 400
         )
         return jsonify(result), status_code
+
+    return jsonify(result), 200
+
+
+
+
+@contractor_bp.route("/analytics", methods=["GET"])
+@role_required("contractor")
+def contractor_analytics():
+    """Return analytics for the authenticated contractor only."""
+
+    try:
+        profile = _get_current_contractor_profile()
+    except ValidationError as e:
+        return jsonify({"error": str(e)}), 404
+
+    try:
+        days = int(request.args.get("days", "0"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid date range."}), 400
+
+    if days not in (0, 7, 30, 90, 180, 365):
+        return jsonify({
+            "error": "Days must be 0, 7, 30, 90, 180 or 365."
+        }), 400
+
+    skill_id = request.args.get("skill_id")
+
+    if skill_id is not None:
+        try:
+            skill_id = int(skill_id)
+
+            if skill_id <= 0:
+                raise ValueError
+
+        except (TypeError, ValueError):
+            return jsonify({
+                "error": "Invalid skill ID."
+            }), 400
+
+    location = request.args.get("location", "").strip()
+
+    if len(location) > 200:
+        return jsonify({
+            "error": "Location must not exceed 200 characters."
+        }), 400
+
+    result = get_contractor_analytics(
+        contractor_id=profile.id,
+        days=days,
+        skill_id=skill_id,
+        location=location or None,
+    )
 
     return jsonify(result), 200

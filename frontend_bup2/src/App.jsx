@@ -3,6 +3,7 @@ import "./App.css";
 import { api, healthCheck } from "./services/api";
 import PublicFeaturePage from "./PublicFeaturePage";
 import AdminAnalytics from "./AdminAnalytics";
+import ContractorAnalytics from "./ContractorAnalytics";
 
 
 const fallbackJobs = [
@@ -176,6 +177,7 @@ function AuthModal({ mode, setMode, onSubmit, error }) {
 }
 
 function Dashboard({ user, onLogout }) {
+const [contractorTab, setContractorTab] = useState("overview");
 const [stats, setStats] = useState({});
 const [items, setItems] = useState([]);
 const [applications, setApplications] = useState([]);
@@ -340,7 +342,7 @@ const [notifications, setNotifications] = useState([]); const [profile, setProfi
   </button>
 </div>
 </div></header><main className="dashboard-main"><div className="dashboard-head"><div><div className="section-label"></div><h1>{admin ? "Manage your workforce." : worker ? "Your work, matched." : "Build your next crew."}</h1><p>{admin ? "Monitor platform performance, manage worker verification and explore workforce analytics." : worker ? "Live recommendations are calculated from your profile and availability." : "Post requirements and review ranked workers from your live database."}</p></div></div>{message && <div className="inline-error">{message}</div>}
-{!admin && (
+{!admin && (worker || contractorTab === "overview") && (
   <div className="dashboard-stats">
     {Object.entries(stats).slice(0, 5).map(([k, v]) => (
       <div className="dashboard-stat" key={k}>
@@ -369,7 +371,9 @@ const [notifications, setNotifications] = useState([]); const [profile, setProfi
   />
 ) : (
   <ContractorPanel
-    items={items}
+  contractorTab={contractorTab}
+  setContractorTab={setContractorTab}
+  items={items}
     selectedJob={selectedJob}
     recommendations={recommendations}
     onSelect={getRecommendations}
@@ -1168,6 +1172,8 @@ const uploadPhoto = async () => {
 
 
 function ContractorPanel({
+  contractorTab,
+  setContractorTab,
   items,
   selectedJob,
   recommendations,
@@ -1304,7 +1310,42 @@ const getWageAdvice = async () => {
   return (
     <div className="dashboard-grid">
 
+      <nav
+        className="aa-admin-navigation"
+        aria-label="Contractor navigation"
+      >
+        <button
+          type="button"
+          className={`aa-nav-tab ${
+            contractorTab === "overview" ? "active" : ""
+          }`}
+          aria-pressed={contractorTab === "overview"}
+          onClick={() => setContractorTab("overview")}
+        >
+          Job Management
+        </button>
+
+        <button
+          type="button"
+          className={`aa-nav-tab ${
+            contractorTab === "analytics" ? "active" : ""
+          }`}
+          aria-pressed={contractorTab === "analytics"}
+          onClick={() => setContractorTab("analytics")}
+        >
+          Analytics Dashboard
+        </button>
+      </nav>
+
+      {contractorTab === "analytics" ? (
+        <div className="aa-admin-content">
+          <ContractorAnalytics />
+        </div>
+      ) : (
+        <>
+
       {/* LEFT SIDE — JOBS */}
+
       <section className="dashboard-panel dashboard-panel">
         <div className="panel-head">
           <div>
@@ -2335,10 +2376,17 @@ const contribution = (score, weight) =>
           </div>
         )}
 
-      </section>
+           </section>
+
+        </>
+      )}
+
     </div>
   );
 }
+
+
+
 
 
 

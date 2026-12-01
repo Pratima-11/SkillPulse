@@ -1,0 +1,502 @@
+
+/* =====================================================
+   SKILLPULSE - CONTRACTOR ANALYTICS
+   ===================================================== */
+
+.contractor-analytics {
+  --ca-orange: #EA8525;
+  --ca-dark-orange: #C65D16;
+  --ca-black: #292522;
+  --ca-cream: #F8EFE2;
+  --ca-muted: #827568;
+  --ca-border: #E9E0D4;
+
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  background: #FAF6EF;
+  color: var(--ca-black);
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.contractor-analytics .ca-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 30px;
+  background: linear-gradient(
+    120deg,
+    #292522 0%,
+    #3C3026 100%
+  );
+  border-radius: 14px;
+  color: #FFFFFF;
+}
+
+.contractor-analytics .ca-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: #F4BD7C;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.contractor-analytics .ca-header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+
+.contractor-analytics .ca-header p {
+  max-width: 650px;
+  margin: 0;
+  color: #E1D5C7;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.contractor-analytics .ca-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Buttons */
+
+.contractor-analytics .ca-refresh,
+.contractor-analytics .ca-export,
+.contractor-analytics .ca-reset,
+.contractor-analytics .ca-state button {
+  min-height: 40px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.contractor-analytics .ca-refresh {
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #887565;
+}
+
+.contractor-analytics .ca-refresh:hover {
+  background: #4C4035;
+}
+
+.contractor-analytics .ca-export {
+  background: var(--ca-orange);
+  color: #211B15;
+  border: 1px solid var(--ca-orange);
+}
+
+.contractor-analytics .ca-export:hover {
+  background: #F4A24E;
+}
+
+.contractor-analytics button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.contractor-analytics button:focus-visible,
+.contractor-analytics select:focus-visible {
+  outline: 2px solid var(--ca-orange);
+  outline-offset: 3px;
+}
+
+/* Filters */
+
+.contractor-analytics .ca-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid var(--ca-border);
+  border-radius: 12px;
+}
+
+.contractor-analytics .ca-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ca-black);
+}
+
+.contractor-analytics .ca-filters select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #DCD2C6;
+  border-radius: 8px;
+  background: #FCFAF7;
+  color: var(--ca-black);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.contractor-analytics .ca-reset {
+  min-height: 42px;
+  background: #F8EFE2;
+  border: 1px solid #E4D3BF;
+  color: #674525;
+  white-space: nowrap;
+}
+
+.contractor-analytics .ca-reset:hover {
+  background: #F1DFC8;
+}
+
+.contractor-analytics .ca-updated {
+  margin: 12px 2px 20px;
+  color: var(--ca-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* Shared analytics components */
+
+.contractor-analytics .aa-section-heading {
+  margin: 28px 0 15px;
+}
+
+.contractor-analytics .aa-section-heading h2 {
+  color: var(--ca-black);
+}
+
+.contractor-analytics .aa-kpi-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.contractor-analytics .aa-kpi-card {
+  min-width: 0;
+}
+
+.contractor-analytics .aa-chart-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contractor-analytics .aa-chart-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.contractor-analytics .aa-chart-container {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Recruitment funnel */
+
+.contractor-analytics .ca-funnel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  gap: 22px;
+  padding: 18px 0;
+}
+
+.contractor-analytics .ca-funnel-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  color: var(--ca-black);
+}
+
+.contractor-analytics .ca-funnel-label strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.contractor-analytics .ca-funnel-track {
+  width: 100%;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #F1E8DC;
+}
+
+.contractor-analytics .ca-funnel-bar {
+  height: 100%;
+  max-width: 100%;
+  background: linear-gradient(
+    90deg,
+    #C65D16,
+    #EA8525
+  );
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+
+/* Summary cards */
+
+.contractor-analytics .ca-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+}
+
+.contractor-analytics .ca-summary > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #EEE5DA;
+}
+
+.contractor-analytics .ca-summary > div:last-child {
+  border-bottom: none;
+}
+
+.contractor-analytics .ca-summary span {
+  color: #75685C;
+  font-size: 13px;
+}
+
+.contractor-analytics .ca-summary strong {
+  color: var(--ca-black);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wage analytics */
+
+.contractor-analytics .ca-finance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.contractor-analytics .ca-finance-grid .aa-kpi-card {
+  background: #FFF9EF;
+  border: 1px solid #E9D5BA;
+}
+
+.contractor-analytics .ca-finance-grid .aa-kpi-value {
+  color: var(--ca-dark-orange);
+  overflow-wrap: anywhere;
+}
+
+/* Detailed wage table */
+
+.contractor-analytics .ca-table-card {
+  margin-top: 16px;
+  padding: 22px;
+  background: #FFFFFF;
+  border: 1px solid var(--ca-border);
+  border-radius: 12px;
+}
+
+.contractor-analytics .ca-table-card h3 {
+  margin: 0 0 20px;
+  color: var(--ca-black);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.contractor-analytics .ca-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.contractor-analytics .ca-table-card table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.contractor-analytics .ca-table-card th {
+  padding: 14px;
+  background: #F6EDE1;
+  color: #68513B;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.contractor-analytics .ca-table-card td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #EEE5DA;
+  color: var(--ca-black);
+  font-size: 13px;
+}
+
+.contractor-analytics .ca-table-card tbody tr:hover {
+  background: #FFF9EF;
+}
+
+.contractor-analytics .ca-table-card tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Loading, error and empty states */
+
+.contractor-analytics .ca-state {
+  margin: 20px 0;
+  padding: 35px 20px;
+  background: #FFFFFF;
+  border: 1px dashed #DCCAB4;
+  border-radius: 12px;
+  color: #75685C;
+  text-align: center;
+  font-size: 14px;
+}
+
+.contractor-analytics .ca-state strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ca-black);
+  font-size: 17px;
+}
+
+.contractor-analytics .ca-state p {
+  margin: 8px 0 16px;
+  line-height: 1.6;
+}
+
+.contractor-analytics .ca-state button {
+  margin-top: 8px;
+  background: #F8EFE2;
+  color: #674525;
+  border: 1px solid #E4D3BF;
+}
+
+.contractor-analytics .ca-error {
+  background: #FFF5F1;
+  border-color: #E7B6A3;
+  color: #984B32;
+}
+
+/* Analytics information footer */
+
+.contractor-analytics .ca-note {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: #F4EBDD;
+  border-left: 3px solid var(--ca-orange);
+  border-radius: 8px;
+}
+
+.contractor-analytics .ca-note strong {
+  color: #5C4632;
+  font-size: 13px;
+}
+
+.contractor-analytics .ca-note p {
+  margin: 8px 0 0;
+  color: #796B5E;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Responsive design */
+
+@media (min-width: 1400px) {
+  .contractor-analytics .aa-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .contractor-analytics .ca-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .contractor-analytics {
+    padding: 16px;
+  }
+
+  .contractor-analytics .aa-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contractor-analytics .aa-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contractor-analytics .aa-chart-wide {
+    grid-column: 1 / -1;
+  }
+
+  .contractor-analytics .ca-header {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 550px) {
+  .contractor-analytics {
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .contractor-analytics .ca-header {
+    padding: 20px;
+  }
+
+  .contractor-analytics .ca-header-actions {
+    width: 100%;
+  }
+
+  .contractor-analytics .ca-header-actions button {
+    flex: 1;
+  }
+
+  .contractor-analytics .ca-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .contractor-analytics .ca-finance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contractor-analytics .aa-kpi-grid {
+    gap: 10px;
+  }
+
+  .contractor-analytics .ca-table-card {
+    padding: 14px;
+  }
+
+  .contractor-analytics .ca-updated {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contractor-analytics .ca-funnel-bar,
+  .contractor-analytics button {
+    transition: none;
+  }
+}
