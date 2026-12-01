@@ -1,0 +1,618 @@
+/* =========================================================
+   SKILLPULSE WORKER ANALYTICS
+   Scoped styling — Orange / Black / Cream
+   ========================================================= */
+
+.worker-analytics {
+  --wa-orange: #ea8525;
+  --wa-dark-orange: #c65d16;
+  --wa-black: #292522;
+  --wa-cream: #f8efe2;
+  --wa-muted: #827568;
+  --wa-border: #e9e0d4;
+
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  background: #faf6ef;
+  color: var(--wa-black);
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+
+.worker-analytics * {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.worker-analytics .wa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 30px;
+  border-radius: 16px;
+  background: linear-gradient(
+    120deg,
+    #292522 0%,
+    #40352d 100%
+  );
+  color: #ffffff;
+}
+
+.worker-analytics .wa-eyebrow {
+  margin-bottom: 12px;
+  color: #f4bd7c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.worker-analytics .wa-header h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 750;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.worker-analytics .wa-header p {
+  margin: 0;
+  max-width: 650px;
+  color: #e5d8c8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.worker-analytics .wa-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.worker-analytics .wa-primary-button,
+.worker-analytics .wa-secondary-button,
+.worker-analytics .wa-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.worker-analytics .wa-primary-button {
+  background: var(--wa-orange);
+  color: #292522;
+  border: 1px solid var(--wa-orange);
+}
+
+.worker-analytics .wa-primary-button:hover {
+  background: #f4a04d;
+}
+
+.worker-analytics .wa-secondary-button {
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid #827568;
+}
+
+.worker-analytics .wa-secondary-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.worker-analytics button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   FILTERS
+   ========================================================= */
+
+.worker-analytics .wa-filters {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr))
+    auto;
+  align-items: end;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--wa-border);
+  border-radius: 12px;
+  background: #fffdfa;
+}
+
+.worker-analytics .wa-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--wa-black);
+}
+
+.worker-analytics .wa-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #ded3c4;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--wa-black);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.worker-analytics .wa-filters select:focus,
+.worker-analytics button:focus-visible {
+  outline: 2px solid var(--wa-orange);
+  outline-offset: 2px;
+}
+
+.worker-analytics .wa-reset-button {
+  border: 1px solid #e1c9af;
+  background: #f8efe2;
+  color: #874617;
+}
+
+.worker-analytics .wa-reset-button:hover {
+  background: #f5e0c7;
+}
+
+.worker-analytics .wa-updated {
+  margin: 12px 2px 0;
+  text-align: right;
+  font-size: 12px;
+  color: var(--wa-muted);
+}
+
+/* =========================================================
+   SECTIONS
+   ========================================================= */
+
+.worker-analytics .wa-section {
+  min-width: 0;
+  margin-top: 30px;
+}
+
+.worker-analytics .wa-section-heading {
+  margin-bottom: 17px;
+}
+
+.worker-analytics .wa-section-heading h3 {
+  margin: 0 0 7px;
+  font-size: 21px;
+  font-weight: 750;
+  color: var(--wa-black);
+}
+
+.worker-analytics .wa-section-heading p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--wa-muted);
+}
+
+/* =========================================================
+   SHARED KPI CARDS
+   ========================================================= */
+
+.worker-analytics .aa-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.worker-analytics .aa-kpi-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.worker-analytics .aa-kpi-value {
+  overflow-wrap: anywhere;
+}
+
+.worker-analytics .aa-kpi-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f8e5ce;
+  color: var(--wa-dark-orange);
+}
+
+.worker-analytics .aa-kpi-symbol svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   PROFILE DETAILS
+   ========================================================= */
+
+.worker-analytics .wa-profile-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  background: #fffdfa;
+  border: 1px solid var(--wa-border);
+  border-radius: 12px;
+}
+
+.worker-analytics .wa-profile-details strong {
+  font-size: 13px;
+  color: var(--wa-black);
+}
+
+.worker-analytics .wa-profile-details p {
+  margin: 10px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.worker-analytics .wa-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.worker-analytics .wa-skill-tags span {
+  display: inline-flex;
+  padding: 6px 12px;
+  background: #f8e5ce;
+  border-radius: 20px;
+  color: #874617;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* =========================================================
+   CHART LAYOUT
+   ========================================================= */
+
+.worker-analytics .aa-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.worker-analytics .aa-chart-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.worker-analytics .aa-chart-wide {
+  grid-column: 1 / -1;
+}
+
+.worker-analytics .aa-chart-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.worker-analytics .recharts-responsive-container {
+  min-width: 0;
+}
+
+.worker-analytics .recharts-cartesian-axis-tick-value {
+  font-size: 11px;
+  fill: var(--wa-muted);
+}
+
+.worker-analytics .recharts-legend-item-text {
+  font-size: 12px;
+}
+
+.worker-analytics .wa-chart-note {
+  margin: 15px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--wa-muted);
+}
+
+/* =========================================================
+   SUMMARY ROWS
+   ========================================================= */
+
+.worker-analytics .wa-summary {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.worker-analytics .wa-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eee6dc;
+  font-size: 13px;
+}
+
+.worker-analytics .wa-summary-row:last-child {
+  border-bottom: 0;
+}
+
+.worker-analytics .wa-summary-row span {
+  color: var(--wa-muted);
+}
+
+.worker-analytics .wa-summary-row strong {
+  color: var(--wa-black);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* =========================================================
+   RATING BARS
+   ========================================================= */
+
+.worker-analytics .wa-rating-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 15px 0;
+}
+
+.worker-analytics .wa-rating-row {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr) 35px;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.worker-analytics .wa-rating-row > span {
+  color: #a95719;
+  font-weight: 700;
+}
+
+.worker-analytics .wa-rating-row > strong {
+  text-align: right;
+}
+
+.worker-analytics .wa-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 20px;
+  background: #f0e6d9;
+  overflow: hidden;
+}
+
+.worker-analytics .wa-progress-fill {
+  height: 100%;
+  background: var(--wa-orange);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.worker-analytics .wa-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+.worker-analytics .wa-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.worker-analytics .wa-table th {
+  padding: 13px;
+  background: #f8efe2;
+  color: var(--wa-black);
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.worker-analytics .wa-table td {
+  padding: 13px;
+  border-bottom: 1px solid #eee6dc;
+  color: var(--wa-black);
+}
+
+.worker-analytics .wa-table tbody tr:hover {
+  background: #fcf7ef;
+}
+
+/* =========================================================
+   LOADING, ERROR AND EMPTY STATES
+   ========================================================= */
+
+.worker-analytics .wa-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 240px;
+  margin-top: 20px;
+  padding: 30px;
+  background: #fffdfa;
+  border: 1px solid var(--wa-border);
+  border-radius: 12px;
+  color: var(--wa-muted);
+  text-align: center;
+}
+
+.worker-analytics .wa-state p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.worker-analytics .wa-error {
+  color: #a4372b;
+}
+
+.worker-analytics .wa-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #f0e6d9;
+  border-top-color: var(--wa-orange);
+  border-radius: 50%;
+  animation: wa-spin 0.8s linear infinite;
+}
+
+@keyframes wa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.worker-analytics .wa-empty-notice {
+  margin: 18px 0;
+  padding: 20px;
+  border: 1px dashed #dfc6a7;
+  border-radius: 12px;
+  background: #fff9ef;
+}
+
+.worker-analytics .wa-empty-notice strong {
+  color: #874617;
+  font-size: 15px;
+}
+
+.worker-analytics .wa-empty-notice p {
+  margin: 8px 0 14px;
+  color: var(--wa-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.worker-analytics .aa-footer-note {
+  margin-top: 25px;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (min-width: 1400px) {
+  .worker-analytics .aa-kpi-grid {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(160px, 1fr)
+    );
+  }
+}
+
+@media (max-width: 1000px) {
+  .worker-analytics .wa-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .worker-analytics {
+    padding: 16px;
+  }
+
+  .worker-analytics .wa-header {
+    padding: 22px;
+  }
+
+  .worker-analytics .aa-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .worker-analytics .aa-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .worker-analytics .wa-section-heading h3 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 550px) {
+  .worker-analytics {
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .worker-analytics .wa-header {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .worker-analytics .wa-header-actions {
+    width: 100%;
+  }
+
+  .worker-analytics .wa-header-actions button {
+    flex: 1;
+  }
+
+  .worker-analytics .wa-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .worker-analytics .aa-kpi-grid {
+    gap: 10px;
+  }
+
+  .worker-analytics .aa-kpi-value {
+    font-size: 20px;
+  }
+
+  .worker-analytics .aa-kpi-symbol {
+    width: 32px;
+    height: 32px;
+  }
+
+  .worker-analytics .aa-kpi-symbol svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .worker-analytics .wa-updated {
+    text-align: left;
+  }
+
+  .worker-analytics .wa-profile-details {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worker-analytics *,
+  .worker-analytics *::before,
+  .worker-analytics *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

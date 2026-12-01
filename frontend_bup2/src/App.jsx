@@ -4,6 +4,7 @@ import { api, healthCheck } from "./services/api";
 import PublicFeaturePage from "./PublicFeaturePage";
 import AdminAnalytics from "./AdminAnalytics";
 import ContractorAnalytics from "./ContractorAnalytics";
+import WorkerAnalytics from "./WorkerAnalytics";
 
 
 const fallbackJobs = [
@@ -178,6 +179,7 @@ function AuthModal({ mode, setMode, onSubmit, error }) {
 
 function Dashboard({ user, onLogout }) {
 const [contractorTab, setContractorTab] = useState("overview");
+const [workerTab, setWorkerTab] = useState("overview");
 const [stats, setStats] = useState({});
 const [items, setItems] = useState([]);
 const [applications, setApplications] = useState([]);
@@ -342,7 +344,7 @@ const [notifications, setNotifications] = useState([]); const [profile, setProfi
   </button>
 </div>
 </div></header><main className="dashboard-main"><div className="dashboard-head"><div><div className="section-label"></div><h1>{admin ? "Manage your workforce." : worker ? "Your work, matched." : "Build your next crew."}</h1><p>{admin ? "Monitor platform performance, manage worker verification and explore workforce analytics." : worker ? "Live recommendations are calculated from your profile and availability." : "Post requirements and review ranked workers from your live database."}</p></div></div>{message && <div className="inline-error">{message}</div>}
-{!admin && (worker || contractorTab === "overview") && (
+{!admin && (worker ? workerTab === "overview" : contractorTab === "overview") && (
   <div className="dashboard-stats">
     {Object.entries(stats).slice(0, 5).map(([k, v]) => (
       <div className="dashboard-stat" key={k}>
@@ -363,6 +365,8 @@ const [notifications, setNotifications] = useState([]); const [profile, setProfi
   />
 ) : worker ? (
   <WorkerPanel
+    workerTab={workerTab}
+    setWorkerTab={setWorkerTab}
     items={items}
     profile={profile}
     applications={applications}
@@ -655,7 +659,15 @@ useEffect(() => {
 }
 
 
-function WorkerPanel({ items, profile, applications, notifications, action }) {
+function WorkerPanel({
+  workerTab,
+  setWorkerTab,
+  items,
+  profile,
+  applications,
+  notifications,
+  action,
+}) {
   const [skills, setSkills] = useState((profile?.skills || []).join(", "));
   const [date, setDate] = useState(
     () => localStorage.getItem("skillpulse_availability_date") || ""
@@ -806,6 +818,40 @@ const uploadPhoto = async () => {
 
   return (
     <div className="dashboard-grid contractor-dashboard-grid">
+
+      <nav
+        className="aa-admin-navigation"
+        aria-label="Worker navigation"
+      >
+        <button
+          type="button"
+          className={`aa-nav-tab ${
+            workerTab === "overview" ? "active" : ""
+          }`}
+          aria-pressed={workerTab === "overview"}
+          onClick={() => setWorkerTab("overview")}
+        >
+          Work Management
+        </button>
+
+        <button
+          type="button"
+          className={`aa-nav-tab ${
+            workerTab === "analytics" ? "active" : ""
+          }`}
+          aria-pressed={workerTab === "analytics"}
+          onClick={() => setWorkerTab("analytics")}
+        >
+          Analytics Dashboard
+        </button>
+      </nav>
+
+      {workerTab === "analytics" ? (
+        <div className="aa-admin-content">
+          <WorkerAnalytics />
+        </div>
+      ) : (
+        <>
       <section className="dashboard-panel worker-recommendations-panel">
         <div className="panel-head">
           <div>
@@ -1163,11 +1209,13 @@ const uploadPhoto = async () => {
 
 
 </section>
+
+        </>
+      )}
+
     </div>
   );
 }
-
-
 
 
 

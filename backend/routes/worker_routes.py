@@ -33,6 +33,7 @@ from utils.validators import (
     validate_longitude, validate_date_not_past, require_fields,
 )
 from services.matching_service import rank_workers_for_job, get_job_vacancies
+from services.worker_analytics_service import get_worker_analytics
 
 worker_bp = Blueprint("worker", __name__, url_prefix="/api/worker")
 
@@ -489,3 +490,56 @@ def accept_replacement_invitation(invitation_id):
     except SQLAlchemyError:
         db.session.rollback()
         return jsonify({"error": "Could not accept invitation. Please retry."}), 409
+
+
+# =========================================================
+# WORKER ANALYTICS
+# =========================================================
+
+@worker_bp.route("/analytics", methods=["GET"])
+@role_required("worker")
+def worker_analytics():
+    try:
+        profile = _get_current_worker_profile()
+    except ValidationError as e:
+        return jsonify({"error": str(e)}), 404
+
+    try:
+        days = int(request.args.get("days", "0"))
+    except (ValueError, TypeError):
+        return jsonify({
+            "error": "days must be a valid integer."
+        }), 400
+
+    if days not in (0, 7, 30, 90, 180, 365):
+        return jsonify({
+            "error": "days must be one of 0, 7, 30, 90, 180, 365."
+        }), 400
+
+    skill_id = request.args.get("skill_id")
+
+    if skill_id is not None:
+        try:
+            skill_id = int(skill_id)
+            if skill_id <= 0:
+                raise ValueError
+        except (ValueError, TypeError):
+            return jsonify({
+                "error": "skill_id must be a positive integer."
+            }), 400
+
+    location = request.args.get("location", "").strip()
+
+    if len(location) > 200:
+        return jsonify({
+            "error": "location must not exceed 200 characters."
+        }), 400
+
+    analytics = get_worker_analytics(
+        worker_id=profile.id,
+        days=days,
+        skill_id=skill_id,
+        location=location or None,
+    )
+
+    return jsonify(analytics), 200
